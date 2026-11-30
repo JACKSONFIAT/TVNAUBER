@@ -3,11 +3,17 @@ publish = "public"
 command = '''
 node -e '
   const fs = require("node:fs");
+  const path = require("node:path");
   const files = ["netlify/functions/painel.mjs", "lib/painel.cjs", "lib/rd-server.cjs", "lib/funis.json"];
-  const missing = files.filter(file => !fs.existsSync(file));
+  const missing = files.filter(file => !fs.existsSync(file) && !fs.existsSync(path.basename(file)));
   if (missing.length) {
-    console.error("Arquivos ausentes: " + missing.join(", ") + ". Envie o pacote extraído para a raiz do repositório, mantendo as pastas.");
+    console.error("Arquivos ausentes no repositório: " + missing.map(file => path.basename(file)).join(", "));
     process.exit(1);
+  }
+  for (const file of files) {
+    if (fs.existsSync(file)) continue;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.copyFileSync(path.basename(file), file);
   }
   fs.mkdirSync("public", { recursive: true });
   fs.writeFileSync("public/robots.txt", "User-agent: *\nDisallow: /\n");
