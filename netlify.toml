@@ -1,5 +1,18 @@
 [build]
 publish = "public"
+command = '''
+node -e '
+  const fs = require("node:fs");
+  const files = ["netlify/functions/painel.mjs", "lib/painel.cjs", "lib/rd-server.cjs", "lib/funis.json"];
+  const missing = files.filter(file => !fs.existsSync(file));
+  if (missing.length) {
+    console.error("Arquivos ausentes: " + missing.join(", ") + ". Envie o pacote extraído para a raiz do repositório, mantendo as pastas.");
+    process.exit(1);
+  }
+  fs.mkdirSync("public", { recursive: true });
+  fs.writeFileSync("public/robots.txt", "User-agent: *\nDisallow: /\n");
+'
+'''
 
 [build.environment]
 NODE_VERSION = "24"
