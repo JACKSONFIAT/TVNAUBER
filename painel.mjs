@@ -75,6 +75,7 @@ function loginPage(invalid = false) {
     headers: {
       ...headers,
       ...plainHtmlHeaders,
+      'Referrer-Policy': 'same-origin',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     },
   });
